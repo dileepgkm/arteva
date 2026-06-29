@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArtEva - Enterprise Youth Festival Suite</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- SheetJS Library for Native Excel Processing -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        /* Specialized Print Rules for Certificates & Reports */
+        @media print {
+            body { background: white; color: black; margin: 0; padding: 0; }
+            .no-print { display: none !important; }
+            .print-card { border: 1px solid #e2e8f0; box-shadow: none !important; page-break-inside: avoid; }
+            .cert-page {
+                page-break-after: always;
+                page-break-inside: avoid;
+                width: 100%;
+                height: 98vh;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                text-align: center;
+                padding: 40px;
+                box-sizing: border-box;
+                border: 8px double #4f46e5;
+                outline: 2px solid #e2e8f0;
+                outline-offset: -12px;
+                background-color: #fcfcfd;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header / Global Navigation Suite -->
+    <header class="bg-white border-b border-slate-100 sticky top-0 z-50 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer select-none" onclick="switchTab('home')">
+                <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-md"><i class="fa-solid fa-masks-theater text-xl"></i></div>
+                <span class="text-xl font-bold tracking-tight bg-gradient-to-r inline-block text-transparent bg-clip-text from-indigo-600 to-purple-600">ArtEva</span>
+            </div>
+            
+            <nav class="flex gap-1 bg-slate-100 p-1 rounded-xl overflow-x-auto max-w-full">
+                <button onclick="switchTab('home')" id="tab-home" class="nav-tab px-3 py-2 rounded-lg text-xs font-semibold transition-all bg-white text-indigo-600 shadow-xs whitespace-nowrap"><i class="fa-solid fa-house mr-1"></i> Home</button>
+                <button onclick="switchTab('details')" id="tab-details" class="nav-tab px-3 py-2 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap"><i class="fa-solid fa-school mr-1"></i> Details</button>
+                <button onclick="switchTab('classes')" id="tab-classes" class="nav-tab px-3 py-2 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap"><i class="fa-solid fa-graduation-cap mr-1"></i> Classes</button>
+                <button onclick="switchTab('events')" id="tab-events" class="nav-tab px-3 py-2 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap"><i class="fa-solid fa-star mr-1"></i> Events</button>
+                <button onclick="switchTab('enrollment')" id="tab-enrollment" class="nav-tab px-3 py-2 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap"><i class="fa-solid fa-address-book mr-1"></i> Enrollment</button>
+                <button onclick="switchTab('registration')" id="tab-registration" class="nav-tab px-3 py-2 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap"><i class="fa-solid fa-users-rectangle mr-1"></i> Event Reg.</button>
+                <button onclick="switchTab('venues')" id="tab-venues" class="nav-tab px-3 py-2 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap"><i class="fa-solid fa-landmark mr-1"></i> Stages</button>
+                <button onclick="switchTab('results')" id="tab-results" class="nav-tab px-3 py-2 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap"><i class="fa-solid fa-trophy mr-1"></i> Results</button>
+                <button onclick="switchTab('certificates')" id="tab-certificates" class="nav-tab px-3 py-2 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap"><i class="fa-solid fa-certificate mr-1"></i> Certificates</button>
+                <button onclick="switchTab('reports')" id="tab-reports" class="nav-tab px-3 py-2 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap"><i class="fa-solid fa-file-invoice mr-1"></i> Reports</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Workspace Frame -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-8">
+        
+        <!-- 1. HOME PAGE WITH GLOBAL SEARCH ENGINE -->
+        <section id="page-home" class="tab-content block no-print">
+            <div class="text-center max-w-3xl mx-auto mt-4 mb-12">
+                <span class="px-3 py-1 text-xs font-semibold text-indigo-600 bg-indigo-50 rounded-full uppercase tracking-wider">Enterprise Framework Running Offline</span>
+                <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 mt-4 mb-4">Festival Master Deck</h1>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-md max-w-2xl mx-auto mb-8 text-left">
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Cross-Reference Lookup Search Engine</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-3.5 text-slate-400"></i>
+                        <input type="text" oninput="executeGlobalSearch(this.value)" placeholder="Type Student Name, Admission Number, Stage Name, or Item Code..." class="w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden text-sm font-medium">
+                    </div>
+                    <div id="searchEngineResultsWrapper" class="mt-4 hidden space-y-2 max-h-60 overflow-y-auto pt-2 border-t border-slate-100"></div>
+                </div>
+                <div class="flex flex-wrap justify-center gap-4 bg-white p-6 rounded-2xl border border-slate-100 shadow-xs max-w-xl mx-auto">
+                    <button onclick="exportWholeDatabase()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs flex items-center gap-2 cursor-pointer transition-all"><i class="fa-solid fa-download"></i> Save Backup JSON</button>
+                    <label class="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 border border-indigo-100 font-semibold rounded-xl text-xs flex items-center gap-2 cursor-pointer transition-all">
+                        <i class="fa-solid fa-upload"></i> Restore Backup
+                        <input type="file" id="dbRestoreInput" accept=".json" onchange="importWholeDatabase(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. BASIC DETAILS -->
+        <section id="page-details" class="tab-content hidden no-print">
+            <div class="max-w-xl mx-auto bg-white p-8 rounded-2xl border border-slate-100 shadow-xs">
+                <div class="mb-6"><h2 class="text-2xl font-bold text-slate-900">Festival Profile</h2></div>
+                <form id="detailsForm" class="space-y-5" onsubmit="saveDetails(event)">
+                    <div><label class="block text-sm font-semibold text-slate-700 mb-1.5">Festival Name</label><input type="text" id="schoolFestivalName" placeholder="e.g., Youth Festival 2026" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden font-bold text-indigo-600 bg-indigo-50/20" required></div>
+                    <div><label class="block text-sm font-semibold text-slate-700 mb-1.5">Name of School</label><input type="text" id="schoolName" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden" required></div>
+                    <div><label class="block text-sm font-semibold text-slate-700 mb-1.5">Name of Principal</label><input type="text" id="principalName" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden" required></div>
+                    <div><label class="block text-sm font-semibold text-slate-700 mb-1.5">Name of Head Master</label><input type="text" id="headMasterName" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden" required></div>
+                    <div><label class="block text-sm font-semibold text-slate-700 mb-1.5">Name of Program Convenor</label><input type="text" id="convenorName" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden" required></div>
+                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 rounded-xl transition-all cursor-pointer">Save Profile Information</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 3. ADD CLASS -->
+        <section id="page-classes" class="tab-content hidden no-print">
+            <div class="grid md:grid-cols-5 gap-8 items-start">
+                <div class="md:col-span-2 bg-white p-6 rounded-2xl border border-slate-100 shadow-xs">
+                    <h2 class="text-xl font-bold text-slate-900 mb-4">Add Classes</h2>
+                    <form id="classForm" onsubmit="addClass(event)" class="space-y-4">
+                        <div><label class="block text-sm font-semibold text-slate-700 mb-1.5">Class / Batch Name</label><input type="text" id="classNameInput" placeholder="e.g., Class 10-A" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden" required></div>
+                        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-xl text-sm cursor-pointer">Insert Class</button>
+                    </form>
+                </div>
+                <div class="md:col-span-3 bg-white p-6 rounded-2xl border border-slate-100 shadow-xs min-h-[300px] flex flex-col">
+                    <div class="flex items-center justify-between mb-4"><h3 class="font-bold text-slate-900">Registered Classes</h3><span id="classCount" class="text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">0 Classes</span></div>
+                    <div id="classEmptyState" class="text-center p-8 text-slate-400 text-sm flex-1 flex items-center justify-center">No structural classes tracked yet.</div>
+                    <ul id="classList" class="space-y-2 hidden"></ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. EVENTS SETUP -->
+        <section id="page-events" class="tab-content hidden no-print">
+            <div class="grid lg:grid-cols-12 gap-8 items-start">
+                <div class="lg:col-span-4 space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-xl font-bold text-slate-900">Configure Event</h2>
+                            <span id="editIndicator" class="hidden text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md uppercase tracking-wider animate-pulse">Editing Mode</span>
+                        </div>
+                        <form id="eventForm" onsubmit="addEventItem(event)" class="space-y-4">
+                            <input type="hidden" id="eventInternalId">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div><label class="block text-xs font-bold text-slate-600 mb-1">Item Code</label><input type="text" id="eventCodeInput" oninput="checkAndFetchItemCode(this.value)" placeholder="A101" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-mono font-bold focus:outline-hidden uppercase" required></div>
+                                <div><label class="block text-xs font-bold text-slate-600 mb-1">Festival Name</label><input type="text" id="eventFestInput" placeholder="Fest Name" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-hidden" required></div>
+                            </div>
+                            <div><label class="block text-xs font-bold text-slate-600 mb-1">Event / Item Name</label><input type="text" id="eventNameInput" placeholder="Item Name" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden" required></div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div><label class="block text-xs font-bold text-slate-600 mb-1">Gender Focus</label><select id="eventGenderInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-hidden"><option value="Mixed">Mixed / Common</option><option value="Boys">Boys Only</option><option value="Girls">Girls Only</option></select></div>
+                                <div><label class="block text-xs font-bold text-slate-600 mb-1">Item Type</label><select id="eventTypeInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-hidden"><option value="Single">Single Event</option><option value="Group">Group Event</option></select></div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <div><label class="block text-xs font-bold text-slate-600 mb-1">Max Part.</label><input type="number" id="eventMaxPartInput" value="1" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-hidden" required></div>
+                                <div><label class="block text-xs font-bold text-slate-600 mb-1">Max Pinnani</label><input type="number" id="eventMaxPinnanyInput" value="0" min="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-hidden" required></div>
+                                <div><label class="block text-xs font-bold text-slate-600 mb-1">Max Time (m)</label><input type="number" id="eventMaxTimeInput" value="5" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-hidden" required></div>
+                            </div>
+                            <div class="flex gap-2 pt-2">
+                                <button type="submit" id="eventSubmitBtn" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-xl text-sm cursor-pointer shadow-xs">Register Event</button>
+                                <button type="button" id="clearFormBtn" onclick="resetEventForm()" class="hidden px-3 bg-slate-100 text-slate-600 rounded-xl text-sm"><i class="fa-solid fa-xmark"></i></button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-2xl border border-slate-100 border-dashed border-2 border-indigo-100 bg-indigo-50/10">
+                        <h3 class="text-xs font-bold text-slate-900 mb-1"><i class="fa-solid fa-file-excel text-emerald-600 mr-1"></i> Events Bulk Loader (.XLSX / .CSV)</h3>
+                        <input type="file" id="csvFileInput" accept=".xlsx, .xls, .csv" onchange="handleEventExcelImport(event)" class="w-full text-xs mt-2 text-slate-500 cursor-pointer">
+                    </div>
+                </div>
+                
+                <div class="lg:col-span-8 bg-white p-6 rounded-2xl border border-slate-100 shadow-xs min-h-[400px] flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-slate-900">Active Event Catalog</h3>
+                        <div class="flex items-center gap-2">
+                            <button onclick="clearAllEventsRegistry()" class="text-[11px] font-bold text-rose-500 bg-rose-50 px-2.5 py-1 rounded-lg hover:bg-rose-100 transition-all cursor-pointer"><i class="fa-solid fa-trash-can mr-1"></i> Clear All</button>
+                            <span id="eventCount" class="text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">0 Events</span>
+                        </div>
+                    </div>
+                    <div id="eventEmptyState" class="text-center p-8 text-slate-400 text-sm flex-1 flex items-center justify-center">No competition events cataloged yet.</div>
+                    <div id="eventTableWrapper" class="hidden overflow-x-auto">
+                        <table class="w-full text-left text-xs text-slate-600 border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-100 text-slate-400 font-bold uppercase tracking-wider">
+                                    <th class="pb-3">Code</th><th class="pb-3">Festival</th><th class="pb-3">Item Title</th><th class="pb-3">Gender</th><th class="pb-3">Type</th><th class="pb-3 text-center">Limits (P/P/T)</th><th class="pb-3 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="eventTableBody" class="divide-y divide-slate-50"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. STUDENT ENROLLMENT WITH CLICK-TO-EDIT -->
+        <section id="page-enrollment" class="tab-content hidden no-print">
+            <div class="grid md:grid-cols-5 gap-8 items-start">
+                <div class="md:col-span-2 space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-xl font-bold text-slate-900">Student Profiles</h2>
+                            <span id="enrollEditIndicator" class="hidden text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md uppercase animate-pulse">Edit Mode</span>
+                        </div>
+                        <form id="enrollmentForm" onsubmit="saveStudentEnrollment(event)" class="space-y-4">
+                            <input type="hidden" id="enrollInternalId">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Admission No.</label>
+                                <input type="text" id="enrollAdminNoInput" oninput="checkAndFetchStudent(this.value)" placeholder="Enter Admission Number" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold focus:outline-hidden focus:border-indigo-500" required>
+                            </div>
+                            <div><label class="block text-xs font-bold text-slate-600 mb-1">Name of Student</label><input type="text" id="enrollNameInput" placeholder="Student Name" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden" required></div>
+                            <div><label class="block text-xs font-bold text-slate-600 mb-1">Festival Name</label><input type="text" id="enrollFestInput" placeholder="e.g., Youth Fest 2026" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden" required></div>
+                            <div><label class="block text-xs font-bold text-slate-600 mb-1">Class</label><select id="enrollClassSelect" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden" required><option value="">-- Select Class --</option></select></div>
+                            
+                            <div class="flex gap-2 pt-2">
+                                <button type="submit" id="enrollSubmitBtn" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-xl text-sm cursor-pointer shadow-xs">Enroll Student</button>
+                                <button type="button" id="clearEnrollFormBtn" onclick="resetEnrollmentForm()" class="hidden px-3 bg-slate-100 text-slate-600 rounded-xl text-sm cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-2xl border border-slate-100 border-dashed border-2 border-emerald-100 bg-emerald-50/10">
+                        <h3 class="text-xs font-bold text-slate-900 mb-1"><i class="fa-solid fa-file-excel text-emerald-600 mr-1"></i> Students Bulk Loader (.XLSX / .CSV)</h3>
+                        <input type="file" id="studentCsvFileInput" accept=".xlsx, .xls, .csv" onchange="handleStudentExcelImport(event)" class="w-full text-xs mt-2 text-slate-500 cursor-pointer">
+                    </div>
+                </div>
+                
+                <div class="md:col-span-3 bg-white p-6 rounded-2xl border border-slate-100 shadow-xs min-h-[400px] flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-bold text-slate-900">Enrolled Student Registry</h3>
+                            <div class="flex items-center gap-2">
+                                <button id="studentPurgeBtn" onclick="clearAllStudentsRegistry()" class="hidden text-[11px] font-bold text-rose-500 bg-rose-50 px-2.5 py-1 rounded-lg hover:bg-rose-100 transition-all cursor-pointer"><i class="fa-solid fa-trash-can mr-1"></i> Clear All</button>
+                                <span id="studentCountBadge" class="text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">0 Students</span>
+                            </div>
+                        </div>
+                        <div id="studentEmptyState" class="text-center p-8 text-slate-400 text-sm flex-1 flex items-center justify-center">No student baseline profiles recorded yet.</div>
+                        <div id="studentTableGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[450px] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. RELATIONAL EVENT REGISTRATION DESK -->
+        <section id="page-registration" class="tab-content hidden no-print">
+            <div class="grid lg:grid-cols-12 gap-8 items-start">
+                <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-100 shadow-xs">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold text-slate-900">Register in Events</h2>
+                        <span id="regEditIndicator" class="hidden text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md uppercase animate-pulse">Edit Mode</span>
+                    </div>
+                    <form id="eventRegistrationForm" onsubmit="saveEventRegistration(event)" class="space-y-4">
+                        
+                        <input type="hidden" id="regInternalId">
+
+                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 grid grid-cols-2 gap-3">
+                            <div class="col-span-2">
+                                <label id="primaryStudentLabel" class="block text-xs font-bold text-slate-600 mb-1">Enter Admission No.</label>
+                                <input type="text" id="regAdminNo" oninput="lookupStudentForRegistration(this.value)" placeholder="e.g., 4501" class="w-full px-3 py-2 bg-white rounded-lg border border-slate-200 text-sm font-bold focus:outline-hidden" required>
+                            </div>
+                            <div><label class="block text-[10px] uppercase tracking-wider font-bold text-slate-400">Student Name</label><div id="regStudentName" class="text-xs font-bold text-slate-700 mt-0.5">-</div></div>
+                            <div><label class="block text-[10px] uppercase tracking-wider font-bold text-slate-400">Class & Chest Allocation</label><div id="regStudentClass" class="text-xs font-semibold text-slate-500 mt-0.5">-</div></div>
+                        </div>
+
+                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 grid grid-cols-2 gap-3">
+                            <div class="col-span-2">
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Enter Item Code</label>
+                                <input type="text" id="regItemCode" oninput="lookupItemForRegistration(this.value)" placeholder="e.g., A105" class="w-full px-3 py-2 bg-white rounded-lg border border-slate-200 text-sm font-bold focus:outline-hidden uppercase" required>
+                            </div>
+                            <div><label class="block text-[10px] uppercase tracking-wider font-bold text-slate-400">Event Title</label><div id="regItemName" class="text-xs font-bold text-indigo-700 mt-0.5">-</div></div>
+                            <div><label class="block text-[10px] uppercase tracking-wider font-bold text-slate-400">Competition Structure</label><div id="regItemType" class="text-xs font-semibold text-slate-500 mt-0.5">-</div></div>
+                        </div>
+
+                        <div id="captainSelectionForm" class="hidden p-4 bg-indigo-50/40 border border-indigo-100 rounded-xl space-y-2">
+                            <label class="block text-xs font-bold text-indigo-900">Designated Team Captain</label>
+                            <select id="regCaptainDropdown" class="w-full px-3 py-2 bg-white rounded-lg border border-slate-200 text-xs font-semibold focus:outline-hidden"></select>
+                        </div>
+
+                        <div id="groupRegistrationSubform" class="hidden p-4 bg-amber-50/30 border border-amber-100 rounded-xl space-y-3">
+                            <div class="flex justify-between items-center">
+                                <h3 class="text-xs font-bold text-amber-800 uppercase tracking-wider"><i class="fa-solid fa-users mr-1"></i> Additional Group Members</h3>
+                                <span id="groupLimitBadge" class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">Limit: 0</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <input type="text" id="groupMemberAdminNo" oninput="fetchStudentNameForGroupInput(this.value)" placeholder="Adm No" class="col-span-1 px-3 py-1.5 bg-white text-xs border border-slate-200 rounded-lg font-bold">
+                                <input type="text" id="groupMemberName" placeholder="Auto Name" class="col-span-2 px-3 py-1.5 bg-slate-100 text-xs border border-slate-200 rounded-lg font-medium" readonly>
+                            </div>
+                            <button type="button" onclick="addGroupMemberToTempList()" class="px-3 py-1 bg-amber-600 text-white rounded-md text-[10px] font-bold cursor-pointer">Add Member</button>
+                            <ul id="tempGroupMembersList" class="space-y-1 text-xs text-slate-700 font-medium border-t border-amber-100/50 pt-2 mt-2"></ul>
+                        </div>
+
+                        <!-- General Pinnani Accompaniment -->
+                        <div id="pinnaniRegistrationSubform" class="hidden p-4 bg-purple-50/30 border border-purple-100 rounded-xl space-y-3">
+                            <div class="flex justify-between items-center">
+                                <h3 class="text-xs font-bold text-purple-800 uppercase tracking-wider"><i class="fa-solid fa-guitar mr-1"></i> General Pinnani Details</h3>
+                                <span id="artistLimitBadge" class="text-[10px] font-bold bg-purple-100 text-purple-800 px-2 py-0.5 rounded">Limit: 0</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <input type="text" id="pinnaniMemberName" placeholder="e.g., External Harmonium Artist" class="w-full px-3 py-1.5 bg-white text-xs border border-slate-200 rounded-lg">
+                                <button type="button" onclick="addPinnaniToTempList()" class="px-3 py-1 bg-purple-600 text-white rounded-md text-[10px] font-bold cursor-pointer">Add Item</button>
+                            </div>
+                            <ul id="tempPinnaniList" class="space-y-1 text-xs text-slate-700 font-medium border-t border-purple-100/50 pt-2 mt-2"></ul>
+                        </div>
+
+                        <div class="flex gap-2 pt-2">
+                            <button type="submit" id="regSubmitBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-xl text-sm cursor-pointer transition-colors shadow-sm">Confirm Event Registration</button>
+                            <button type="button" id="clearRegFormBtn" onclick="resetRegistrationForm()" class="hidden px-3 bg-slate-100 text-slate-600 rounded-xl text-sm cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-100 shadow-xs min-h-[400px] flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-slate-900">Active Event Registrations Ledger</h3>
+                        <div class="flex items-center gap-2">
+                            <button onclick="clearAllRegistrationsRegistry()" class="text-[11px] font-bold text-rose-500 bg-rose-50 px-2.5 py-1 rounded-lg hover:bg-rose-100 transition-all cursor-pointer"><i class="fa-solid fa-trash-can mr-1"></i> Clear All</button>
+                            <span id="regCountBadge" class="text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">0 Registrations</span>
+                        </div>
+                    </div>
+                    <div id="regEmptyState" class="text-center p-8 text-slate-400 text-sm flex-1 flex items-center justify-center">No event allocations cataloged yet. Click a card row below to edit or update parameters.</div>
+                    <ul id="registrationListContainer" class="space-y-2.5 hidden max-h-[600px] overflow-y-auto pr-2"></ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. STAGES VENUES DASHBOARD -->
+        <section id="page-venues" class="tab-content hidden no-print">
+            <div class="grid md:grid-cols-5 gap-8 items-start">
+                <div class="md:col-span-2 bg-white p-6 rounded-2xl border border-slate-100 shadow-xs"><h2 class="text-xl font-bold text-slate-900 mb-4">Stage Configurator</h2><form id="venueForm" onsubmit="addVenueMapping(event)" class="space-y-4"><div><label class="block text-sm font-semibold text-slate-700 mb-1.5">Stage / Venue Title</label><input type="text" id="venueNameInput" placeholder="Stage 1" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden" required></div><div><label class="block text-sm font-semibold text-slate-700 mb-1.5">Map Competition Event</label><select id="venueEventSelect" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden" required><option value="">-- Select Event --</option></select></div><button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-xl text-sm cursor-pointer">Bind Event to Stage</button></form></div>
+                <div class="md:col-span-3 bg-white p-6 rounded-2xl border border-slate-100 shadow-xs min-h-[300px] flex flex-col"><h3 class="font-bold text-slate-900 mb-4">Live Venue Layout Map</h3><div id="venueEmptyState" class="text-center p-8 text-slate-400 text-sm flex-1 flex items-center justify-center">No stages allocated yet.</div><div id="venueGrid" class="grid grid-cols-1 gap-3 hidden"></div></div>
+            </div>
+        </section>
+
+        <!-- 8. UPGRADED SCOREBOARD (LIVE EVENT LOOKUP) -->
+        <section id="page-results" class="tab-content hidden no-print">
+            <div class="grid md:grid-cols-5 gap-8 items-start">
+                <div class="md:col-span-2 space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs">
+                        <h2 class="text-xl font-bold text-slate-900 mb-4">Log Winner Placement</h2>
+                        <form id="resultForm" onsubmit="saveResultPlacement(event)" class="space-y-4">
+                            
+                            <!-- Search & Display Block -->
+                            <div class="grid grid-cols-2 gap-3 mb-2 p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                                <div class="col-span-2">
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">Enter Item Code</label>
+                                    <input type="text" id="resItemCodeInput" oninput="fetchEventForResults(this.value)" placeholder="e.g. A101" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold focus:outline-hidden focus:border-indigo-500 uppercase" required>
+                                </div>
+                                <div><label class="block text-[10px] uppercase font-bold text-slate-400">Event Title</label><div id="resItemNameDisplay" class="text-xs font-bold text-indigo-700 mt-0.5">-</div></div>
+                            </div>
+
+                            <!-- Target Assignment Block -->
+                            <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Participant Code (Adm No.)</label>
+                                <select id="resPartSelect" onchange="showParticipantDetailsForResult(this.value)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-semibold focus:outline-hidden" required>
+                                    <option value="">-- Enter Valid Item Code First --</option>
+                                </select>
+                                <div id="resStudentDetailsDisplay" class="text-xs font-bold text-slate-500 mt-2">-</div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3 mt-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">Position Achieved</label>
+                                    <select id="resRankSelect" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-hidden" required>
+                                        <option value="1">First Place</option>
+                                        <option value="2">Second Place</option>
+                                        <option value="3">Third Place</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">Grade Awarded</label>
+                                    <select id="resGradeSelect" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-hidden" required>
+                                        <option value="A">A Grade</option>
+                                        <option value="B">B Grade</option>
+                                        <option value="C">C Grade</option>
+                                        <option value="None">No Grade</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-xl text-sm cursor-pointer mt-2 shadow-sm">Commit Score Points</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Published Results Ledger Section -->
+                <div class="md:col-span-3 bg-white p-6 rounded-2xl border border-slate-100 shadow-xs min-h-[300px]">
+                    <h3 class="font-bold text-slate-900 mb-4">Published Results Ledger</h3>
+                    <div id="resultsEmptyState" class="text-center p-8 text-slate-400 text-sm">No results committed yet.</div>
+                    <div id="resultsListContainer" class="hidden"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 9. CERTIFICATES DESK -->
+        <section id="page-certificates" class="tab-content hidden no-print">
+            <div class="max-w-2xl mx-auto bg-white p-8 rounded-2xl border border-slate-100 shadow-md">
+                <h2 class="text-2xl font-bold text-slate-900 mb-2">Certificate Generation Engine</h2>
+                <p class="text-xs text-slate-400 mb-6">Enter a logged Event Code below to dynamically build print-ready certificates for all participating students.</p>
+                
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-3 mb-2 p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                        <div class="col-span-2">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Enter Item Code</label>
+                            <input type="text" id="certItemCodeInput" oninput="fetchEventForCertificates(this.value)" placeholder="e.g. A101" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold focus:outline-hidden uppercase">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase font-bold text-slate-400">Event Title</label>
+                            <div id="certItemNameDisplay" class="text-xs font-bold text-indigo-700 mt-0.5">-</div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-3 pt-4 border-t border-slate-100">
+                        <button onclick="generateCertificates('participation')" class="flex-1 px-4 py-3 bg-slate-900 hover:bg-black text-white text-sm font-bold rounded-xl cursor-pointer transition-all shadow-sm">
+                            <i class="fa-solid fa-award mr-1.5"></i> Generate Participation Certificates
+                        </button>
+                        <button onclick="generateCertificates('merit')" class="flex-1 px-4 py-3 bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold rounded-xl cursor-pointer transition-all shadow-sm">
+                            <i class="fa-solid fa-trophy mr-1.5"></i> Generate Merit Certificates
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 10. PRINT / REPORTS DESK -->
+        <section id="page-reports" class="tab-content hidden no-print">
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Print Controllers -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-md mb-8">
+                    <h2 class="text-xl font-bold text-slate-900 mb-2">Official Slips & Export Hub</h2>
+                    <p class="text-xs text-slate-400 mb-4">Click below to generate standalone clean layouts for physical tabulation boards.</p>
+                    <div class="flex flex-col gap-3">
+                        <button onclick="generatePrintLayout('leaderboard')" class="px-4 py-3 bg-slate-900 hover:bg-black text-white text-sm font-bold rounded-xl cursor-pointer text-left"><i class="fa-solid fa-print mr-2"></i> Print Global Leaderboard</button>
+                        <button onclick="generatePrintLayout('stages')" class="px-4 py-3 bg-slate-900 hover:bg-black text-white text-sm font-bold rounded-xl cursor-pointer text-left"><i class="fa-solid fa-print mr-2"></i> Print Stage Schedules</button>
+                        <button onclick="generatePrintLayout('registrations')" class="px-4 py-3 bg-slate-900 hover:bg-black text-white text-sm font-bold rounded-xl cursor-pointer text-left"><i class="fa-solid fa-print mr-2"></i> Print Registrations Ledger</button>
+                    </div>
+                </div>
+
+                <!-- Live Class Leaderboard (Moved from Results tab) -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs">
+                    <h3 class="font-bold text-slate-900 mb-4">Class Standings Leaderboard</h3>
+                    <div id="leaderboardEmptyState" class="text-center p-8 text-slate-400 text-sm">No points balances recorded yet.</div>
+                    <div id="leaderboardWrapper" class="hidden max-h-[400px] overflow-y-auto">
+                        <table class="w-full text-left text-sm text-slate-600">
+                            <thead><tr class="border-b border-slate-100 text-slate-400 uppercase text-xs font-bold"><th class="py-2">Class Name</th><th class="py-2 text-right">Aggregated Points</th></tr></thead>
+                            <tbody id="leaderboardBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- TARGET CANVAS FOR ALL PRINT EXPORTS -->
+        <div id="printCanvas" class="hidden bg-white"></div>
+    </main>
+
+    <!-- Floating Toast Component -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none z-50 no-print"><span id="toastMessage" class="text-sm font-medium"></span></div>
+
+    <!-- Core Dynamic Script Architecture -->
+    <script>
+        let db;
+        const dbName = "ArtEva_EnterpriseV13_DB";
+        let activeCachedEventsList = [];
+        let studentProfilesCache = [];
+        let currentTempGroupMembers = [];
+        let currentTempPinnaniList = [];
+        let selectedItemConfig = null;
+
+        // --- BULLETPROOF TAB SWITCHING ENGINE ---
+        function switchTab(targetTab) {
+            const contents = document.getElementsByClassName('tab-content');
+            for (let i = 0; i < contents.length; i++) {
+                contents[i].classList.add('hidden');
+                contents[i].classList.remove('block');
+            }
+
+            const tabs = document.getElementsByClassName('nav-tab');
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove('bg-white', 'text-indigo-600', 'shadow-xs');
+                tabs[i].classList.add('text-slate-600', 'hover:text-slate-900');
+            }
+
+            const activePage = document.getElementById(`page-${targetTab}`);
+            if (activePage) { activePage.classList.remove('hidden'); activePage.classList.add('block'); }
+
+            const activeBtn = document.getElementById(`tab-${targetTab}`);
+            if (activeBtn) { activeBtn.classList.add('bg-white', 'text-indigo-600', 'shadow-xs'); activeBtn.classList.remove('text-slate-600', 'hover:text-slate-900'); }
+        }
+
+        // Initialize connection layers on startup
+        const request = indexedDB.open(dbName, 1);
+        request.onupgradeneeded = function(e) {
+            db = e.target.result;
+            if (!db.objectStoreNames.contains('profile')) db.createObjectStore('profile', { keyPath: 'id' });
+            if (!db.objectStoreNames.contains('classes')) db.createObjectStore('classes', { keyPath: 'id', autoIncrement: true });
+            if (!db.objectStoreNames.contains('events')) db.createObjectStore('events', { keyPath: 'id', autoIncrement: true });
+            if (!db.objectStoreNames.contains('students')) db.createObjectStore('students', { keyPath: 'id', autoIncrement: true });
+            if (!db.objectStoreNames.contains('registrations')) db.createObjectStore('registrations', { keyPath: 'id', autoIncrement: true });
+            if (!db.objectStoreNames.contains('results')) db.createObjectStore('results', { keyPath: 'id', autoIncrement: true });
+            if (!db.objectStoreNames.contains('venues')) db.createObjectStore('venues', { keyPath: 'id', autoIncrement: true });
+        };
+        request.onsuccess = function(e) {
+            db = e.target.result;
+            refreshAllUIPanels();
+        };
+
+        function refreshAllUIPanels() {
+            loadProfileFromDB();
+            loadClassesFromDB();
+            loadEventsFromDB();
+            loadStudentsFromDB();
+            loadRegistrationsFromDB();
+            loadVenuesFromDB();
+            loadResultsFromDB();
+        }
+
+        // --- GLOBAL SEARCH ENGINE ---
+        function executeGlobalSearch(query) {
+            const wrapper = document.getElementById('searchEngineResultsWrapper');
+            const cleanQuery = query.trim().toLowerCase();
+            if (!cleanQuery) { wrapper.classList.add('hidden'); return; }
+
+            wrapper.innerHTML = ''; wrapper.classList.remove('hidden');
+            let hits = [];
+
+            (studentProfilesCache || []).forEach(s => {
+                if(s.name.toLowerCase().includes(cleanQuery) || String(s.adminNo).toLowerCase().includes(cleanQuery)) {
+                    hits.push(`<div class="p-2 bg-slate-50 border border-slate-100 rounded-lg text-xs"><i class="fa-solid fa-id-card text-indigo-500 mr-1.5"></i>Profile: <strong>${s.name}</strong> (Adm No: ${s.adminNo}) • Class ${s.class}</div>`);
+                }
+            });
+
+            (window.allRegistrations || []).forEach(r => {
+                if(r.studentName.toLowerCase().includes(cleanQuery) || String(r.chestNo).toLowerCase().includes(cleanQuery) || r.itemCode.toLowerCase().includes(cleanQuery)) {
+                    hits.push(`<div class="p-2 bg-slate-50 border border-slate-100 rounded-lg text-xs"><i class="fa-solid fa-ticket text-emerald-500 mr-1.5"></i>Allocated Event: <strong>Chest #${r.chestNo}</strong> - ${r.studentName} inside [${r.itemCode}] ${r.itemName}</div>`);
+                }
+            });
+            wrapper.innerHTML = hits.length === 0 ? `<p class="text-xs text-slate-400 p-2 italic text-center">No system index matches.</p>` : hits.join('');
+        }
+
+        // --- CHEST NUMBER LOCK MECHANISM ---
+        function getExistingChestNumber(adminNo) {
+            const cleanNo = String(adminNo).trim().toLowerCase();
+            let match = (window.allRegistrations || []).find(r => String(r.adminNo).trim().toLowerCase() === cleanNo);
+            if(match) return match.chestNo;
+
+            for (let r of (window.allRegistrations || [])) {
+                if(r.subMembers && r.subMembers.length) {
+                    let subMatch = r.subMembers.find(m => String(m.adminNo).trim().toLowerCase() === cleanNo);
+                    if(subMatch) return subMatch.chestNo;
+                }
+            }
+            return null;
+        }
+
+        // --- ENROLLMENT (STUDENTS) TAB ---
+        function checkAndFetchStudent(adminNo) {
+            const cleanNo = adminNo.trim().toLowerCase(); if(!cleanNo) { resetEnrollmentFormDecoration(); return; }
+            const match = studentProfilesCache.find(s => String(s.adminNo).trim().toLowerCase() === cleanNo);
+            if(match) {
+                document.getElementById('enrollInternalId').value = match.id; document.getElementById('enrollNameInput').value = match.name; document.getElementById('enrollFestInput').value = match.festival; document.getElementById('enrollClassSelect').value = match.class;
+                document.getElementById('enrollEditIndicator').classList.remove('hidden'); document.getElementById('clearEnrollFormBtn').classList.remove('hidden'); document.getElementById('enrollSubmitBtn').innerText = "Update Profile Data"; document.getElementById('enrollSubmitBtn').className = "flex-1 bg-amber-600 text-white font-medium py-2.5 rounded-xl text-sm cursor-pointer";
+            } else {
+                document.getElementById('enrollInternalId').value = ''; document.getElementById('enrollNameInput').value = ''; resetEnrollmentFormDecoration();
+            }
+        }
+
+        // Add explicit edit load function linked to Grid clicks
+        function loadStudentForEdit(id) {
+            const match = studentProfilesCache.find(s => s.id === id);
+            if(!match) return;
+            document.getElementById('enrollInternalId').value = match.id; 
+            document.getElementById('enrollAdminNoInput').value = match.adminNo; 
+            document.getElementById('enrollNameInput').value = match.name; 
+            document.getElementById('enrollFestInput').value = match.festival; 
+            document.getElementById('enrollClassSelect').value = match.class;
+            
+            document.getElementById('enrollEditIndicator').classList.remove('hidden'); 
+            document.getElementById('clearEnrollFormBtn').classList.remove('hidden'); 
+            document.getElementById('enrollSubmitBtn').innerText = "Update Profile Data"; 
+            document.getElementById('enrollSubmitBtn').className = "flex-1 bg-amber-600 text-white font-medium py-2.5 rounded-xl text-sm cursor-pointer";
+            
+            showToast("Student profile loaded for editing.");
+        }
+
+        function resetEnrollmentFormDecoration() {
+            document.getElementById('enrollEditIndicator').classList.add('hidden'); document.getElementById('clearEnrollFormBtn').classList.add('hidden'); document.getElementById('enrollSubmitBtn').innerText = "Enroll Student"; document.getElementById('enrollSubmitBtn').className = "flex-1 bg-indigo-600 text-white font-medium py-2.5 rounded-xl text-sm cursor-pointer";
+        }
+        function resetEnrollmentForm() { document.getElementById('enrollmentForm').reset(); document.getElementById('enrollInternalId').value = ''; resetEnrollmentFormDecoration(); }
+        
+        function saveStudentEnrollment(event) {
+            event.preventDefault();
+            const internalId = document.getElementById('enrollInternalId').value;
+            const student = { adminNo: document.getElementById('enrollAdminNoInput').value.trim(), name: document.getElementById('enrollNameInput').value.trim(), festival: document.getElementById('enrollFestInput').value.trim(), class: document.getElementById('enrollClassSelect').value };
+            if(internalId) student.id = parseInt(internalId);
+            const tx = db.transaction(['students'], 'readwrite'); tx.objectStore('students').put(student);
+            tx.oncomplete = () => { resetEnrollmentForm(); loadStudentsFromDB(); showToast("Student profile saved!"); };
+        }
+        function loadStudentsFromDB() {
+            db.transaction(['students'], 'readonly').objectStore('students').getAll().onsuccess = function(e) { studentProfilesCache = e.target.result || []; renderStudentRegistryGrid(studentProfilesCache); };
+        }
+        function deleteStudent(id) {
+            const tx = db.transaction(['students'], 'readwrite'); tx.objectStore('students').delete(id); tx.oncomplete = () => { loadStudentsFromDB(); showToast("Profile deleted."); };
+        }
+        function clearAllStudentsRegistry() {
+            if(!confirm("Are you sure?")) return;
+            const tx = db.transaction(['students'], 'readwrite'); tx.objectStore('students').clear(); tx.oncomplete = () => { loadStudentsFromDB(); showToast("Directory purged."); };
+        }
+        function handleStudentExcelImport(event) {
+            const file = event.target.files[0]; if(!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const data = new Uint8Array(e.target.result); const workbook = XLSX.read(data, { type: 'array' });
+                const worksheet = workbook.Sheets[workbook.SheetNames[0]]; const rawRows = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+                if(rawRows.length < 2) return;
+                const tx = db.transaction(['students'], 'readwrite'); const store = tx.objectStore('students'); let count = 0;
+                for(let i = 1; i < rawRows.length; i++) {
+                    const row = rawRows[i]; if(!row || row.length < 4 || !row[0]) continue;
+                    store.add({ adminNo: String(row[0]).trim(), name: String(row[1]).trim(), festival: String(row[2]).trim(), class: String(row[3]).trim() }); count++;
+                }
+                tx.oncomplete = () => { loadStudentsFromDB(); showToast(`Uploaded ${count} students!`); event.target.value = ''; };
+            }; reader.readAsArrayBuffer(file);
+        }
+
+        // --- RELATIONAL EVENT REGISTRATION ---
+        function lookupStudentForRegistration(adminNo) {
+            const match = studentProfilesCache.find(s => String(s.adminNo).trim() === adminNo.trim());
+            const nameEl = document.getElementById('regStudentName'); const classEl = document.getElementById('regStudentClass');
+            if(match) {
+                let lockedChest = getExistingChestNumber(adminNo);
+                nameEl.innerText = match.name; nameEl.className = "text-xs font-bold text-emerald-700";
+                classEl.innerText = lockedChest ? `Class ${match.class} • [Locked Chest #${lockedChest}]` : `Class ${match.class} • [New Participant]`;
+                rebuildCaptainDropdown();
+            } else {
+                nameEl.innerText = "Profile not found"; nameEl.className = "text-xs font-semibold text-rose-500"; classEl.innerText = "-";
+            }
+        }
+
+        function lookupItemForRegistration(itemCode) {
+            const match = activeCachedEventsList.find(e => String(e.code).trim().toLowerCase() === itemCode.trim().toLowerCase());
+            const nameEl = document.getElementById('regItemName'); const typeEl = document.getElementById('regItemType');
+            const groupSection = document.getElementById('groupRegistrationSubform'); const pinnaniSection = document.getElementById('pinnaniRegistrationSubform'); const captainSection = document.getElementById('captainSelectionForm'); const primaryLabel = document.getElementById('primaryStudentLabel');
+            const existingReg = (window.allRegistrations || []).find(r => String(r.itemCode).trim().toLowerCase() === itemCode.trim().toLowerCase());
+
+            if(match) {
+                selectedItemConfig = match; 
+                nameEl.innerText = match.name; nameEl.className = "text-xs font-bold text-indigo-700";
+                const isGroup = match.type === "Group" || match.type === "G";
+                typeEl.innerText = `${isGroup ? 'Group' : 'Single'} Event (Max Time: ${match.maxTime}m)`;
+                primaryLabel.innerText = isGroup ? "Enter Admission No. (Team Captain)" : "Enter Admission No.";
+                document.getElementById('groupLimitBadge').innerText = `Max Part: ${match.maxPart}`;
+                document.getElementById('artistLimitBadge').innerText = `Max Pinnani: ${match.maxPinnany}`;
+
+                if(isGroup) { 
+                    groupSection.classList.remove('hidden'); captainSection.classList.remove('hidden');
+                    if (existingReg) {
+                        document.getElementById('regInternalId').value = existingReg.id; document.getElementById('regAdminNo').value = existingReg.adminNo; document.getElementById('regStudentName').innerText = existingReg.studentName;
+                        currentTempGroupMembers = existingReg.subMembers || []; currentTempPinnaniList = existingReg.pinnani || []; renderTempLists(); rebuildCaptainDropdown();
+                        document.getElementById('regCaptainDropdown').value = existingReg.captainAdminNo || existingReg.adminNo; document.getElementById('regSubmitBtn').innerText = "Update Group Registration";
+                    } else {
+                        document.getElementById('regInternalId').value = ''; document.getElementById('regSubmitBtn').innerText = "Confirm Event Registration";
+                    }
+                } else { 
+                    groupSection.classList.add('hidden'); captainSection.classList.add('hidden'); currentTempGroupMembers = []; document.getElementById('regInternalId').value = ''; document.getElementById('regSubmitBtn').innerText = "Confirm Event Registration";
+                }
+                
+                if(parseInt(match.maxPinnany) > 0) { pinnaniSection.classList.remove('hidden'); } else { pinnaniSection.classList.add('hidden'); currentTempPinnaniList = []; }
+                rebuildCaptainDropdown();
+            } else {
+                selectedItemConfig = null; nameEl.innerText = "Event code invalid"; nameEl.className = "text-xs font-semibold text-rose-500"; typeEl.innerText = "-";
+                groupSection.classList.add('hidden'); pinnaniSection.classList.add('hidden'); captainSection.classList.add('hidden'); document.getElementById('regInternalId').value = ''; document.getElementById('regSubmitBtn').innerText = "Confirm Event Registration";
+            }
+        }
+
+        function fetchStudentNameForGroupInput(no) { const match = studentProfilesCache.find(s => String(s.adminNo).trim() === no.trim()); document.getElementById('groupMemberName').value = match ? match.name : ""; }
+
+        function addGroupMemberToTempList() {
+            if(!selectedItemConfig) return;
+            if((currentTempGroupMembers.length + 1) >= selectedItemConfig.maxPart) { alert(`Capacity Block: Maximum limit is capped at ${selectedItemConfig.maxPart}!`); return; }
+            const no = document.getElementById('groupMemberAdminNo').value.trim(); const name = document.getElementById('groupMemberName').value.trim(); const currentItemCode = document.getElementById('regItemCode').value.trim(); const primaryNo = document.getElementById('regAdminNo').value.trim();
+            if(!no || !name) { alert("Please input a registered student Admission No."); return; }
+            if(no === primaryNo || currentTempGroupMembers.some(m => m.adminNo === no)) { alert("Duplicate Error: This student is already in the squad roster!"); return; }
+
+            const isAlreadyInEvent = (window.allRegistrations || []).some(r => {
+                if(r.itemCode.toLowerCase() !== currentItemCode.toLowerCase()) return false;
+                if(r.adminNo === no) return true;
+                if(r.subMembers && r.subMembers.some(m => m.adminNo === no)) return true;
+                return false;
+            });
+            if(isAlreadyInEvent) { alert("Duplicate Error: This student is already registered in this specific event!"); return; }
+
+            let assignedChest = getExistingChestNumber(no);
+            if(!assignedChest) { assignedChest = 5000 + (window.allRegistrations.length + currentTempGroupMembers.length + 10); }
+
+            currentTempGroupMembers.push({ adminNo: no, name: name, chestNo: assignedChest });
+            document.getElementById('groupMemberAdminNo').value = ''; document.getElementById('groupMemberName').value = '';
+            renderTempLists(); rebuildCaptainDropdown();
+        }
+
+        function removeGroupMemberFromTempList(idx) { currentTempGroupMembers.splice(idx, 1); renderTempLists(); rebuildCaptainDropdown(); }
+
+        function addPinnaniToTempList() {
+            const name = document.getElementById('pinnaniMemberName').value.trim();
+            if(!name) return;
+            currentTempPinnaniList.push(name);
+            document.getElementById('pinnaniMemberName').value = '';
+            renderTempLists();
+        }
+
+        function removePinnaniFromTempList(idx) { currentTempPinnaniList.splice(idx, 1); renderTempLists(); }
+
+        function renderTempLists() {
+            document.getElementById('tempGroupMembersList').innerHTML = currentTempGroupMembers.map((m, idx) => `
+                <li class="flex justify-between items-center py-1.5 bg-white/50 px-2 rounded-md mt-1 border border-amber-100/30">
+                    <span><i class="fa-solid fa-user-group text-amber-500 mr-1 text-[10px]"></i> ${m.name} (${m.adminNo}) - <span class="font-mono font-bold bg-amber-50 text-amber-800 px-1 rounded">Chest #${m.chestNo}</span></span>
+                    <button type="button" onclick="removeGroupMemberFromTempList(${idx})" class="text-rose-500 hover:text-rose-700 cursor-pointer text-xs p-1"><i class="fa-regular fa-trash-can"></i></button>
+                </li>
+            `).join('');
+            
+            document.getElementById('tempPinnaniList').innerHTML = currentTempPinnaniList.map((p, idx) => `
+                <li class="flex justify-between items-center py-1.5 bg-white/50 px-2 rounded-md mt-1 border border-purple-100/30">
+                    <span><i class="fa-solid fa-music text-purple-500 mr-1 text-[10px]"></i> ${p}</span>
+                    <button type="button" onclick="removePinnaniFromTempList(${idx})" class="text-rose-500 hover:text-rose-700 cursor-pointer text-xs p-1"><i class="fa-regular fa-trash-can"></i></button>
+                </li>
+            `).join('');
+        }
+
+        function rebuildCaptainDropdown() {
+            const dropdown = document.getElementById('regCaptainDropdown'); dropdown.innerHTML = '';
+            const primaryNo = document.getElementById('regAdminNo').value.trim(); const primaryName = document.getElementById('regStudentName').innerText;
+            if(primaryNo && primaryName && primaryName !== "Profile not found") {
+                const opt = document.createElement('option'); opt.value = primaryNo; opt.innerText = `${primaryName} (Primary Member / Default)`; dropdown.appendChild(opt);
+            }
+            currentTempGroupMembers.forEach(m => {
+                const opt = document.createElement('option'); opt.value = m.adminNo; opt.innerText = m.name; dropdown.appendChild(opt);
+            });
+        }
+
+        function saveEventRegistration(event) {
+            event.preventDefault();
+            const internalId = document.getElementById('regInternalId').value;
+            const adminNo = document.getElementById('regAdminNo').value.trim();
+            const itemCode = document.getElementById('regItemCode').value.trim();
+            
+            const student = studentProfilesCache.find(s => String(s.adminNo).trim() === adminNo);
+            const item = activeCachedEventsList.find(e => String(e.code).trim().toLowerCase() === itemCode.toLowerCase());
+
+            if(!student || !item) { alert("Error: Make sure Admission No. and Item Code records exist first."); return; }
+
+            if(!internalId) {
+                const isAlreadyInEvent = (window.allRegistrations || []).some(r => {
+                    if(r.itemCode.toLowerCase() !== item.code.toLowerCase()) return false;
+                    if(r.adminNo === adminNo) return true;
+                    if(r.subMembers && r.subMembers.some(m => m.adminNo === adminNo)) return true;
+                    return false;
+                });
+                if(isAlreadyInEvent) { alert("Duplicate Blocked: This Primary Student is already enrolled in this exact event."); return; }
+            }
+
+            let primaryChest = getExistingChestNumber(adminNo);
+            if(!primaryChest) { primaryChest = 5000 + (window.allRegistrations.length + 1); }
+
+            const chosenCaptainNo = document.getElementById('regCaptainDropdown').value || adminNo;
+            const captainName = chosenCaptainNo === adminNo ? student.name : (currentTempGroupMembers.find(m=>m.adminNo === chosenCaptainNo)||{}).name || student.name;
+            const isGroup = item.type === "Group" || item.type === "G";
+
+            const registrationRecord = {
+                adminNo: student.adminNo,
+                studentName: student.name,
+                class: student.class,
+                itemCode: item.code,
+                itemName: item.name,
+                itemType: item.type,
+                chestNo: primaryChest,
+                subMembers: currentTempGroupMembers,
+                pinnani: currentTempPinnaniList,
+                captainAdminNo: isGroup ? chosenCaptainNo : null,
+                captainName: isGroup ? captainName : null
+            };
+
+            if(internalId) registrationRecord.id = parseInt(internalId);
+
+            const tx = db.transaction(['registrations'], 'readwrite');
+            tx.objectStore('registrations').put(registrationRecord);
+            tx.oncomplete = () => {
+                resetRegistrationForm(); loadRegistrationsFromDB(); 
+                showToast(internalId ? "Event allocation updated!" : "Event registration complete!");
+            };
+        }
+
+        function loadRegistrationForEdit(id) {
+            const match = window.allRegistrations.find(r => r.id === id); if(!match) return;
+            document.getElementById('regInternalId').value = match.id; document.getElementById('regAdminNo').value = match.adminNo; document.getElementById('regItemCode').value = match.itemCode;
+            lookupStudentForRegistration(match.adminNo); lookupItemForRegistration(match.itemCode);
+            currentTempGroupMembers = match.subMembers || []; currentTempPinnaniList = match.pinnani || []; renderTempLists(); rebuildCaptainDropdown();
+            if(match.captainAdminNo) { document.getElementById('regCaptainDropdown').value = match.captainAdminNo; }
+            document.getElementById('regEditIndicator').classList.remove('hidden'); document.getElementById('clearRegFormBtn').classList.remove('hidden'); document.getElementById('regSubmitBtn').innerText = "Update Registration"; document.getElementById('regSubmitBtn').className = "w-full bg-amber-600 text-white font-medium py-2.5 rounded-xl text-sm cursor-pointer shadow-sm";
+            showToast("Registration data loaded for editing.");
+        }
+
+        function resetRegistrationForm() {
+            document.getElementById('eventRegistrationForm').reset(); document.getElementById('regInternalId').value = ''; document.getElementById('regStudentName').innerText = '-'; document.getElementById('regStudentClass').innerText = '-'; document.getElementById('regItemName').innerText = '-'; document.getElementById('regItemType').innerText = '-';
+            currentTempGroupMembers = []; currentTempPinnaniList = []; renderTempLists();
+            document.getElementById('regEditIndicator').classList.add('hidden'); document.getElementById('clearRegFormBtn').classList.add('hidden'); document.getElementById('groupRegistrationSubform').classList.add('hidden'); document.getElementById('pinnaniRegistrationSubform').classList.add('hidden'); document.getElementById('captainSelectionForm').classList.add('hidden');
+            document.getElementById('regSubmitBtn').innerText = "Confirm Event Registration"; document.getElementById('regSubmitBtn').className = "w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-xl text-sm cursor-pointer transition-colors shadow-sm";
+        }
+
+        function clearAllRegistrationsRegistry() {
+            if(!confirm("Are you certain you want to clear ALL registrations?")) return;
+            const tx = db.transaction(['registrations'], 'readwrite'); tx.objectStore('registrations').clear();
+            tx.oncomplete = () => { loadRegistrationsFromDB(); resetRegistrationForm(); showToast("Registrations wiped."); };
+        }
+
+        // --- EVENT CONFIGURATION MODULE ---
+        function checkAndFetchItemCode(typedCode) {
+            const cleanCode = typedCode.trim().toLowerCase(); if (!cleanCode) { resetEventFormDecoration(); return; }
+            const matchedItem = activeCachedEventsList.find(item => String(item.code).trim().toLowerCase() === cleanCode);
+
+            if (matchedItem) {
+                document.getElementById('eventInternalId').value = matchedItem.id; document.getElementById('eventFestInput').value = matchedItem.festival || ''; document.getElementById('eventNameInput').value = matchedItem.name || ''; document.getElementById('eventGenderInput').value = matchedItem.gender || 'Mixed';
+                let resolvedType = matchedItem.type; if(resolvedType === "S") resolvedType = "Single"; if(resolvedType === "G") resolvedType = "Group"; document.getElementById('eventTypeInput').value = resolvedType;
+                document.getElementById('eventMaxPartInput').value = matchedItem.maxPart || 1; document.getElementById('eventMaxPinnanyInput').value = matchedItem.maxPinnany || 0; document.getElementById('eventMaxTimeInput').value = matchedItem.maxTime || 5;
+                document.getElementById('editIndicator').classList.remove('hidden'); document.getElementById('clearFormBtn').classList.remove('hidden'); document.getElementById('eventSubmitBtn').innerText = "Update Event Config"; document.getElementById('eventSubmitBtn').className = "flex-1 bg-amber-600 text-white font-medium py-2.5 rounded-xl text-sm cursor-pointer shadow-xs";
+            } else { document.getElementById('eventInternalId').value = ''; document.getElementById('eventNameInput').value = ''; resetEventFormDecoration(); }
+        }
+
+        function resetEventFormDecoration() {
+            document.getElementById('editIndicator').classList.add('hidden'); document.getElementById('clearFormBtn').classList.add('hidden'); document.getElementById('eventSubmitBtn').innerText = "Register Event"; document.getElementById('eventSubmitBtn').className = "flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-xl text-sm cursor-pointer shadow-xs";
+        }
+        function resetEventForm() { document.getElementById('eventForm').reset(); document.getElementById('eventInternalId').value = ''; resetEventFormDecoration(); }
+        
+        function addEventItem(event) {
+            event.preventDefault();
+            const internalId = document.getElementById('eventInternalId').value;
+            const eventItem = {
+                code: document.getElementById('eventCodeInput').value.trim(), festival: document.getElementById('eventFestInput').value.trim(), name: document.getElementById('eventNameInput').value.trim(), gender: document.getElementById('eventGenderInput').value, type: document.getElementById('eventTypeInput').value, maxPart: parseInt(document.getElementById('eventMaxPartInput').value), maxPinnany: parseInt(document.getElementById('eventMaxPinnanyInput').value), maxTime: parseInt(document.getElementById('eventMaxTimeInput').value)
+            };
+            if(internalId) eventItem.id = parseInt(internalId);
+            const tx = db.transaction(['events'], 'readwrite'); tx.objectStore('events').put(eventItem);
+            tx.oncomplete = () => { resetEventForm(); loadEventsFromDB(); showToast("Event specifications saved."); };
+        }
+
+        function handleEventExcelImport(event) {
+            const file = event.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const data = new Uint8Array(e.target.result); const workbook = XLSX.read(data, { type: 'array' });
+                const worksheet = workbook.Sheets[workbook.SheetNames[0]]; const rawRows = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+                if(rawRows.length < 2) return;
+                const headers = rawRows[0].map(h => String(h).toLowerCase().trim()); let addedCount = 0; const tx = db.transaction(['events'], 'readwrite'); const store = tx.objectStore('events');
+
+                for(let i = 1; i < rawRows.length; i++) {
+                    const row = rawRows[i]; if (!row || row.length === 0 || !row[0]) continue;
+                    let itemCode = row[headers.indexOf("item code")] || row[headers.indexOf("code")] || row[0]; let festName = row[headers.indexOf("fest name")] || row[headers.indexOf("festival")] || ""; let itemName = row[headers.indexOf("item name")] || row[headers.indexOf("event")] || ""; let genderRaw = row[headers.indexOf("gender")] || "C"; let rawType = String(row[headers.indexOf("item type")] || "Single").trim();
+                    let itemType = "Single"; if(rawType === "G" || rawType === "Group") itemType = "Group"; if(rawType === "S" || rawType === "Single") itemType = "Single";
+                    let maxPart = parseInt(row[headers.indexOf("max participants")]) || 1; let maxPinnany = parseInt(row[headers.indexOf("max pinnani")] || row[headers.indexOf("max pinnany")]) || 0; let maxTime = parseInt(row[headers.indexOf("max time")]) || 5; let genderFocus = "Mixed"; if(String(genderRaw).trim() === "B") genderFocus = "Boys"; if(String(genderRaw).trim() === "G") genderFocus = "Girls";
+                    store.add({ code: String(itemCode).trim(), festival: String(festName).trim(), name: String(itemName).trim(), gender: genderFocus, type: itemType, maxPart, maxPinnany, maxTime }); addedCount++;
+                }
+                tx.oncomplete = () => { loadEventsFromDB(); showToast(`Imported ${addedCount} events!`); event.target.value = ''; };
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // --- ENROLLMENT & CORE SETTINGS LAYER ---
+        function saveDetails(event) {
+            event.preventDefault();
+            db.transaction(['profile'], 'readwrite').objectStore('profile').put({
+                id: 'festivalBaseline', festivalName: document.getElementById('schoolFestivalName').value.trim(), school: document.getElementById('schoolName').value, principal: document.getElementById('principalName').value, headMaster: document.getElementById('headMasterName').value, convenor: document.getElementById('convenorName').value
+            });
+            showToast("Saved successfully");
+            loadProfileFromDB();
+        }
+
+        function loadProfileFromDB() {
+            db.transaction(['profile'], 'readonly').objectStore('profile').get('festivalBaseline').onsuccess = function(e) {
+                if(e.target.result) {
+                    document.getElementById('schoolFestivalName').value = e.target.result.festivalName || ''; document.getElementById('schoolName').value = e.target.result.school || ''; document.getElementById('principalName').value = e.target.result.principal || ''; document.getElementById('headMasterName').value = e.target.result.headMaster || ''; document.getElementById('convenorName').value = e.target.result.convenor || '';
+                    if(e.target.result.festivalName) { document.getElementById('eventFestInput').value = e.target.result.festivalName; document.getElementById('enrollFestInput').value = e.target.result.festivalName; }
+                }
+            };
+        }
+
+        function checkAndFetchStudent(adminNo) {
+            const cleanNo = adminNo.trim().toLowerCase(); if(!cleanNo) { resetEnrollmentFormDecoration(); return; }
+            const match = studentProfilesCache.find(s => String(s.adminNo).trim().toLowerCase() === cleanNo);
+            if(match) {
+                document.getElementById('enrollInternalId').value = match.id; document.getElementById('enrollNameInput').value = match.name; document.getElementById('enrollFestInput').value = match.festival; document.getElementById('enrollClassSelect').value = match.class;
+                document.getElementById('enrollEditIndicator').classList.remove('hidden'); document.getElementById('clearEnrollFormBtn').classList.remove('hidden'); document.getElementById('enrollSubmitBtn').innerText = "Update Profile Data"; document.getElementById('enrollSubmitBtn').className = "flex-1 bg-amber-600 text-white font-medium py-2.5 rounded-xl text-sm cursor-pointer";
+            } else {
+                document.getElementById('enrollInternalId').value = ''; document.getElementById('enrollNameInput').value = ''; resetEnrollmentFormDecoration();
+            }
+        }
+
+        function loadStudentForEdit(id) {
+            const match = studentProfilesCache.find(s => s.id === id);
+            if(!match) return;
+            document.getElementById('enrollInternalId').value = match.id; document.getElementById('enrollAdminNoInput').value = match.adminNo; document.getElementById('enrollNameInput').value = match.name; document.getElementById('enrollFestInput').value = match.festival; document.getElementById('enrollClassSelect').value = match.class;
+            document.getElementById('enrollEditIndicator').classList.remove('hidden'); document.getElementById('clearEnrollFormBtn').classList.remove('hidden'); document.getElementById('enrollSubmitBtn').innerText = "Update Profile Data"; document.getElementById('enrollSubmitBtn').className = "flex-1 bg-amber-600 text-white font-medium py-2.5 rounded-xl text-sm cursor-pointer";
+            showToast("Student profile loaded for editing.");
+        }
+
+        function resetEnrollmentFormDecoration() {
+            document.getElementById('enrollEditIndicator').classList.add('hidden'); document.getElementById('clearEnrollFormBtn').classList.add('hidden'); document.getElementById('enrollSubmitBtn').innerText = "Enroll Student"; document.getElementById('enrollSubmitBtn').className = "flex-1 bg-indigo-600 text-white font-medium py-2.5 rounded-xl text-sm cursor-pointer";
+        }
+        function resetEnrollmentForm() { document.getElementById('enrollmentForm').reset(); document.getElementById('enrollInternalId').value = ''; resetEnrollmentFormDecoration(); }
+        
+        function saveStudentEnrollment(event) {
+            event.preventDefault();
+            const internalId = document.getElementById('enrollInternalId').value;
+            const student = { adminNo: document.getElementById('enrollAdminNoInput').value.trim(), name: document.getElementById('enrollNameInput').value.trim(), festival: document.getElementById('enrollFestInput').value.trim(), class: document.getElementById('enrollClassSelect').value };
+            if(internalId) student.id = parseInt(internalId);
+            const tx = db.transaction(['students'], 'readwrite'); tx.objectStore('students').put(student);
+            tx.oncomplete = () => { resetEnrollmentForm(); loadStudentsFromDB(); showToast("Student profile saved!"); };
+        }
+
+        function loadStudentsFromDB() {
+            db.transaction(['students'], 'readonly').objectStore('students').getAll().onsuccess = function(e) { studentProfilesCache = e.target.result || []; renderStudentRegistryGrid(studentProfilesCache); };
+        }
+
+        function deleteStudent(id) {
+            const tx = db.transaction(['students'], 'readwrite'); tx.objectStore('students').delete(id); tx.oncomplete = () => { loadStudentsFromDB(); showToast("Profile deleted."); };
+        }
+
+        function clearAllStudentsRegistry() {
+            if(!confirm("Are you sure?")) return;
+            const tx = db.transaction(['students'], 'readwrite'); tx.objectStore('students').clear(); tx.oncomplete = () => { loadStudentsFromDB(); showToast("Directory purged."); };
+        }
+
+        function clearAllEventsRegistry() {
+            if(!confirm("Are you sure?")) return;
+            const tx = db.transaction(['events'], 'readwrite'); tx.objectStore('events').clear(); tx.oncomplete = () => { loadEventsFromDB(); showToast("Wiped clean."); };
+        }
+
+        function handleStudentExcelImport(event) {
+            const file = event.target.files[0]; if(!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const data = new Uint8Array(e.target.result); const workbook = XLSX.read(data, { type: 'array' });
+                const worksheet = workbook.Sheets[workbook.SheetNames[0]]; const rawRows = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+                if(rawRows.length < 2) return;
+                const tx = db.transaction(['students'], 'readwrite'); const store = tx.objectStore('students'); let count = 0;
+                for(let i = 1; i < rawRows.length; i++) {
+                    const row = rawRows[i]; if(!row || row.length < 4 || !row[0]) continue;
+                    store.add({ adminNo: String(row[0]).trim(), name: String(row[1]).trim(), festival: String(row[2]).trim(), class: String(row[3]).trim() }); count++;
+                }
+                tx.oncomplete = () => { loadStudentsFromDB(); showToast(`Uploaded ${count} students!`); event.target.value = ''; };
+            }; reader.readAsArrayBuffer(file);
+        }
+
+        function addClass(event) {
+            event.preventDefault();
+            const input = document.getElementById('classNameInput');
+            const tx = db.transaction(['classes'], 'readwrite'); tx.objectStore('classes').add({ name: input.value.trim() });
+            tx.oncomplete = () => { input.value = ''; loadClassesFromDB(); showToast("Class registered."); };
+        }
+
+        function loadClassesFromDB() {
+            db.transaction(['classes'], 'readonly').objectStore('classes').getAll().onsuccess = function(e) {
+                const classes = e.target.result; renderClassList(classes); populateDropdown('enrollClassSelect', classes, 'name', 'name');
+            };
+        }
+
+        function deleteClassUnit(id) {
+            if(!confirm("Are you sure you want to delete this class reference?")) return;
+            const tx = db.transaction(['classes'], 'readwrite'); tx.objectStore('classes').delete(id);
+            tx.oncomplete = () => { loadClassesFromDB(); showToast("Class unit dropped."); };
+        }
+
+        function loadEventsFromDB() {
+            db.transaction(['events'], 'readonly').objectStore('events').getAll().onsuccess = function(e) {
+                activeCachedEventsList = e.target.result || []; renderEventTable(activeCachedEventsList); 
+            };
+        }
+
+        function deleteEvent(id) {
+            const tx = db.transaction(['events'], 'readwrite'); tx.objectStore('events').delete(id);
+            tx.oncomplete = () => { loadEventsFromDB(); showToast("Event removed."); };
+        }
+
+        function addVenueMapping(event) {
+            event.preventDefault();
+            const tx = db.transaction(['venues'], 'readwrite'); tx.objectStore('venues').add({ name: document.getElementById('venueNameInput').value.trim(), event: document.getElementById('venueEventSelect').value });
+            tx.oncomplete = () => { document.getElementById('venueNameInput').value = ''; loadVenuesFromDB(); showToast("Assigned stage."); };
+        }
+        function loadVenuesFromDB() { db.transaction(['venues'], 'readonly').objectStore('venues').getAll().onsuccess = function(e) { window.allVenues = e.target.result || []; renderVenueGrid(window.allVenues); }; }
+        function deleteVenue(id) { const tx = db.transaction(['venues'], 'readwrite'); tx.objectStore('venues').delete(id); tx.oncomplete = () => { loadVenuesFromDB(); showToast("Cleared map."); }; }
+
+        function loadRegistrationsFromDB() {
+            db.transaction(['registrations'], 'readonly').objectStore('registrations').getAll().onsuccess = function(e) {
+                window.allRegistrations = e.target.result || []; renderRegistrationsMasterTable(window.allRegistrations);
+            };
+        }
+
+        function deleteRegistration(id) {
+            const tx = db.transaction(['registrations'], 'readwrite'); tx.objectStore('registrations').delete(id); tx.oncomplete = () => { loadRegistrationsFromDB(); resetRegistrationForm(); showToast("Allocation removed."); };
+        }
+
+        // --- NEW RESULT SCOREBOARD FETCH ENGINE WITH PROPER SAVE ---
+        function fetchEventForResults(itemCode) {
+            const code = itemCode.trim().toLowerCase();
+            const match = activeCachedEventsList.find(e => String(e.code).trim().toLowerCase() === code);
+            const partDropdown = document.getElementById('resPartSelect');
+            const nameDisplay = document.getElementById('resItemNameDisplay');
+
+            if(match) {
+                nameDisplay.innerText = match.name;
+                partDropdown.innerHTML = '<option value="">-- Choose Participant --</option>';
+                
+                const regs = (window.allRegistrations || []).filter(r => r.itemCode.toLowerCase() === code);
+                
+                regs.forEach(r => {
+                    const opt = document.createElement('option');
+                    if(match.type === "Group" || match.type === "G") {
+                        opt.value = r.captainAdminNo || r.adminNo;
+                        opt.dataset.class = r.class;
+                        opt.dataset.name = r.captainName || r.studentName;
+                        opt.dataset.chest = r.chestNo;
+                        opt.innerText = `${r.captainAdminNo || r.adminNo} (Chest #${r.chestNo})`;
+                    } else {
+                        opt.value = r.adminNo;
+                        opt.dataset.class = r.class;
+                        opt.dataset.name = r.studentName;
+                        opt.dataset.chest = r.chestNo;
+                        opt.innerText = `${r.adminNo} (Chest #${r.chestNo})`;
+                    }
+                    partDropdown.appendChild(opt);
+                });
+            } else {
+                nameDisplay.innerText = "-";
+                partDropdown.innerHTML = '<option value="">-- Enter Valid Item Code First --</option>';
+            }
+            document.getElementById('resStudentDetailsDisplay').innerText = "-";
+        }
+
+        function showParticipantDetailsForResult(adminNo) {
+            if(!adminNo) { document.getElementById('resStudentDetailsDisplay').innerText = "-"; return; }
+            const partDropdown = document.getElementById('resPartSelect');
+            const selectedOpt = partDropdown.options[partDropdown.selectedIndex]; 
+            if (selectedOpt) { document.getElementById('resStudentDetailsDisplay').innerText = `Student Profile: ${selectedOpt.dataset.name} | Class: ${selectedOpt.dataset.class}`; }
+        }
+
+        function saveResultPlacement(event) {
+            event.preventDefault();
+            const itemCode = document.getElementById('resItemCodeInput').value.trim();
+            const partDropdown = document.getElementById('resPartSelect'); 
+            const selectedOpt = partDropdown.options[partDropdown.selectedIndex]; 
+            if(!selectedOpt.value) { alert("Please select a valid participant/captain from the dropdown first."); return; }
+            
+            const eventConfig = activeCachedEventsList.find(e => String(e.code).trim().toLowerCase() === itemCode.toLowerCase());
+            
+            const adminNo = selectedOpt.value;
+            const winnerName = selectedOpt.dataset.name; 
+            const targetClass = selectedOpt.dataset.class; 
+            const chestNo = selectedOpt.dataset.chest; 
+            
+            const position = parseInt(document.getElementById('resRankSelect').value); 
+            const grade = document.getElementById('resGradeSelect').value;
+            
+            let points = 0;
+            if (position === 1) points += 5;
+            if (position === 2) points += 3;
+            if (position === 3) points += 1;
+            
+            if (grade === 'A') points += 5;
+            if (grade === 'B') points += 3;
+            if (grade === 'C') points += 1;
+
+            const tx = db.transaction(['results'], 'readwrite'); 
+            tx.objectStore('results').add({ 
+                itemCode: itemCode, 
+                itemName: eventConfig ? eventConfig.name : '',
+                festival: eventConfig ? eventConfig.festival : '',
+                adminNo: adminNo,
+                winnerName: winnerName, 
+                chestNo: chestNo,
+                class: targetClass, 
+                position: position,
+                grade: grade,
+                points: points 
+            });
+            tx.oncomplete = () => { showToast("Placement score committed."); document.getElementById('resultForm').reset(); fetchEventForResults(''); loadResultsFromDB(); };
+        }
+
+        function loadResultsFromDB() {
+            db.transaction(['results'], 'readonly').objectStore('results').getAll().onsuccess = function(e) {
+                window.allResults = e.target.result || [];
+                renderResultsList(window.allResults);
+                calculateLeaderboard();
+            };
+        }
+
+        function renderResultsList(arr) {
+            const container = document.getElementById('resultsListContainer');
+            const empty = document.getElementById('resultsEmptyState');
+            if (arr.length === 0) { container.classList.add('hidden'); empty.classList.remove('hidden'); return; }
+            empty.classList.add('hidden'); container.classList.remove('hidden');
+
+            const grouped = {};
+            arr.forEach(r => { if (!grouped[r.itemCode]) grouped[r.itemCode] = []; grouped[r.itemCode].push(r); });
+
+            let html = '';
+            for (const [code, results] of Object.entries(grouped)) {
+                const first = results[0];
+                const festName = first.festival || 'Festival';
+                html += `
+                <div class="mb-6 border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+                    <div class="bg-indigo-50 px-4 py-2 border-b border-slate-200">
+                        <h4 class="font-bold text-indigo-800 text-sm">[${code}] ${first.itemName} <span class="text-xs font-semibold text-slate-500 ml-2">(${festName})</span></h4>
+                    </div>
+                    <table class="w-full text-left text-xs text-slate-600 bg-white">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase">
+                            <tr>
+                                <th class="px-4 py-2">Adm No</th>
+                                <th class="px-4 py-2">Name</th>
+                                <th class="px-4 py-2">Class</th>
+                                <th class="px-4 py-2">Place</th>
+                                <th class="px-4 py-2">Grade</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            ${results.map(r => `
+                                <tr class="hover:bg-slate-50">
+                                    <td class="px-4 py-2 font-mono font-bold">${r.adminNo}</td>
+                                    <td class="px-4 py-2 font-semibold text-slate-800">${r.winnerName}</td>
+                                    <td class="px-4 py-2">${r.class}</td>
+                                    <td class="px-4 py-2 font-bold text-amber-600">${r.position === 1 ? '1st' : r.position === 2 ? '2nd' : '3rd'}</td>
+                                    <td class="px-4 py-2 font-bold text-emerald-600">${r.grade === 'None' ? '-' : r.grade}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function calculateLeaderboard() {
+            const scores = {}; (window.allResults || []).forEach(res => { scores[res.class] = (scores[res.class] || 0) + res.points; });
+            const sortedScores = Object.entries(scores).sort((a,b) => b[1] - a[1]); const body = document.getElementById('leaderboardBody'); const empty = document.getElementById('leaderboardEmptyState'); const wrapper = document.getElementById('leaderboardWrapper');
+            if(sortedScores.length === 0) { wrapper.classList.add('hidden'); empty.classList.remove('hidden'); return; }
+            empty.classList.add('hidden'); wrapper.classList.remove('hidden');
+            body.innerHTML = sortedScores.map(([className, score]) => `<tr class="border-b border-slate-100"><td class="py-3 font-medium text-slate-800">${className}</td><td class="py-3 text-right font-bold text-indigo-600">${score} Pts</td></tr>`).join('');
+        }
+
+        // --- CERTIFICATE GENERATION ENGINE (LIVE ITEM CODE LOOKUP) ---
+        function fetchEventForCertificates(itemCode) {
+            const code = itemCode.trim().toLowerCase();
+            const match = activeCachedEventsList.find(e => String(e.code).trim().toLowerCase() === code);
+            const nameDisplay = document.getElementById('certItemNameDisplay');
+            if (match) { nameDisplay.innerText = match.name; } else { nameDisplay.innerText = "-"; }
+        }
+
+        function generateCertificates(type) {
+            const eventCode = document.getElementById('certItemCodeInput').value.trim();
+            if(!eventCode) { alert("Enter a valid logged Event Code to generate certificates."); return; }
+
+            const eventConfig = activeCachedEventsList.find(e => String(e.code).trim().toLowerCase() === eventCode.toLowerCase());
+            if(!eventConfig) { alert("Invalid Event Code."); return; }
+
+            const canvas = document.getElementById('printCanvas');
+            canvas.classList.remove('hidden'); canvas.innerHTML = '';
+            
+            let certsHTML = '';
+            let schoolNameStr = document.getElementById('schoolName').value || 'ArtEva Youth Festival';
+            let festivalStr = document.getElementById('schoolFestivalName').value || eventConfig.festival || 'Annual Youth Festival';
+
+            if(type === 'participation') {
+                const regs = (window.allRegistrations || []).filter(r => r.itemCode.toLowerCase() === eventCode.toLowerCase());
+                if(regs.length === 0) { alert("No participants registered for this event yet."); return; }
+
+                regs.forEach(r => {
+                    certsHTML += buildCertificateTemplate("CERTIFICATE OF PARTICIPATION", r.studentName, r.class, schoolNameStr, festivalStr, eventConfig.name, "", "");
+                    (r.subMembers || []).forEach(sm => { certsHTML += buildCertificateTemplate("CERTIFICATE OF PARTICIPATION", sm.name, r.class, schoolNameStr, festivalStr, eventConfig.name, "", ""); });
+                    (r.pinnani || []).forEach(art => { certsHTML += buildCertificateTemplate("CERTIFICATE OF APPRECIATION", art, r.class, schoolNameStr, festivalStr, eventConfig.name, "", "[Accompanying Artist]"); });
+                });
+
+            } else if (type === 'merit') {
+                const results = (window.allResults || []).filter(res => res.itemCode.toLowerCase() === eventCode.toLowerCase());
+                if(results.length === 0) { alert("No results have been published for this event yet."); return; }
+
+                results.forEach(res => {
+                    let posStr = res.position === 1 ? 'First' : res.position === 2 ? 'Second' : 'Third';
+                    let gradeStr = res.grade !== 'None' ? `with an ${res.grade} Grade` : '';
+
+                    const sourceReg = (window.allRegistrations || []).find(r => r.itemCode.toLowerCase() === eventCode.toLowerCase() && (r.adminNo === res.adminNo || r.captainAdminNo === res.adminNo));
+                    if(sourceReg) {
+                        certsHTML += buildCertificateTemplate("CERTIFICATE OF MERIT", sourceReg.studentName, sourceReg.class, schoolNameStr, festivalStr, eventConfig.name, posStr, gradeStr);
+                        (sourceReg.subMembers || []).forEach(sm => { certsHTML += buildCertificateTemplate("CERTIFICATE OF MERIT", sm.name, sourceReg.class, schoolNameStr, festivalStr, eventConfig.name, posStr, gradeStr); });
+                        (sourceReg.pinnani || []).forEach(art => { certsHTML += buildCertificateTemplate("CERTIFICATE OF MERIT", art, sourceReg.class, schoolNameStr, festivalStr, eventConfig.name, posStr, `[Accompanying Artist]`); });
+                    } else {
+                        certsHTML += buildCertificateTemplate("CERTIFICATE OF MERIT", res.winnerName, res.class, schoolNameStr, festivalStr, eventConfig.name, posStr, gradeStr);
+                    }
+                });
+            }
+
+            canvas.innerHTML = certsHTML; window.print();
+            setTimeout(() => { canvas.innerHTML = ''; canvas.classList.add('hidden'); }, 1000);
+        }
+
+        function buildCertificateTemplate(title, name, className, schoolName, festivalName, itemName, position, grade) {
+            let descText = `This is to certify that <strong>${name}</strong> of Class <strong>${className}</strong> has actively participated in <strong>${itemName}</strong>`;
+            if (position) { descText = `This is to certify that <strong>${name}</strong> of Class <strong>${className}</strong> has secured <strong>${position} Position</strong> ${grade} in <strong>${itemName}</strong>`; }
+            if (grade === "[Accompanying Artist]") { descText = `This is to certify that <strong>${name}</strong> provided excellent accompaniment support in <strong>${itemName}</strong>`; }
+
+            return `
+            <div class="cert-page font-sans">
+                <div style="text-align:center;">
+                    <h1 style="font-size:36px; font-weight:800; color:#1e1b4b; text-transform:uppercase; margin-bottom: 10px;">${schoolName}</h1>
+                    <h3 style="font-size:20px; font-weight:600; color:#4f46e5; margin-bottom: 30px;">${festivalName}</h3>
+                    
+                    <h2 style="font-size:48px; font-weight:800; color:#b45309; text-transform:uppercase; margin-bottom: 40px; letter-spacing: 2px;">${title}</h2>
+                    
+                    <p style="font-size:24px; color:#334155; line-height:1.6; max-width: 80%; margin: 0 auto; margin-bottom: 50px;">
+                        ${descText}<br>at the festival.
+                    </p>
+                    
+                    <div style="display:flex; justify-content:space-between; width:80%; margin: 0 auto; margin-top: 80px; padding-top: 20px;">
+                        <div style="text-align:center;">
+                            <div style="border-top: 2px solid #cbd5e1; width: 200px; padding-top: 10px;">
+                                <p style="font-size:16px; font-weight:bold; color:#475569; margin:0;">Program Convenor</p>
+                            </div>
+                        </div>
+                        <div style="text-align:center;">
+                            <div style="border-top: 2px solid #cbd5e1; width: 200px; padding-top: 10px;">
+                                <p style="font-size:16px; font-weight:bold; color:#475569; margin:0;">Principal / Head Master</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            `;
+        }
+
+        // --- Backups Export System ---
+        function exportWholeDatabase() {
+            const stores = ['profile', 'classes', 'events', 'students', 'registrations', 'results', 'venues'];
+            let backup = {}; let count = 0;
+            stores.forEach(s => {
+                db.transaction([s], 'readonly').objectStore(s).getAll().onsuccess = function(e) {
+                    backup[s] = e.target.result; count++; if(count === stores.length) {
+                        const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([JSON.stringify(backup)], { type: 'application/json' })); link.download = `ArtEva_MasterBackup.json`; link.click();
+                    }
+                };
+            });
+        }
+
+        function importWholeDatabase(event) {
+            const file = event.target.files[0]; if (!file) return;
+            const reader = new FileReader(); reader.onload = function(e) {
+                const data = JSON.parse(e.target.result); Object.keys(data).forEach(s => {
+                    const tx = db.transaction([s], 'readwrite'); tx.objectStore(s).clear(); data[s].forEach(rec => tx.objectStore(s).put(rec));
+                });
+                showToast("System restored!"); setTimeout(() => window.location.reload(), 1000);
+            };
+            reader.readAsText(file);
+        }
+
+        function generatePrintLayout(type) {
+            const canvas = document.getElementById('printCanvas'); canvas.classList.remove('hidden'); canvas.innerHTML = '';
+            let html = `<div class="text-center mb-6"><h1 class="text-2xl font-bold uppercase tracking-tight">${document.getElementById('schoolName').value || 'ArtEva Youth Festival'}</h1><hr class="my-4 border-slate-200"></div>`;
+
+            if(type === 'leaderboard') {
+                html += `<table class="w-full text-sm text-left"><thead><tr class="border-b-2 border-slate-300"><th>Class / House</th><th class="text-right">Accumulated Points</th></tr></thead><tbody>`;
+                const scores = {}; (window.allResults || []).forEach(r => { scores[r.class] = (scores[r.class] || 0) + r.points; });
+                Object.entries(scores).sort((a,b)=>b[1]-a[1]).forEach(([name, val]) => { html += `<tr class="border-b border-slate-100 py-2"><td>${name}</td><td class="text-right font-bold">${val} Pts</td></tr>`; });
+                html += `</tbody></table>`;
+            } else if (type === 'stages') {
+                (window.allVenues || []).forEach(v => { html += `<div class="mb-4 p-3 border rounded-lg"><strong>VENUE: ${v.name}</strong><br>Scheduled Item: ${v.event}</div>`; });
+            } else if (type === 'registrations') {
+                html += `<table class="w-full text-xs text-left"><thead><tr class="border-b-2"><th>Chest #</th><th>Student Name</th><th>Class</th><th>Event Allocations</th></tr></thead><tbody>`;
+                (window.allRegistrations || []).forEach(p => { html += `<tr class="border-b"><td class="py-2 font-bold">${p.chestNo}</td><td>${p.studentName}</td><td>${p.class}</td><td>[${p.itemCode}] ${p.itemName}</td></tr>`; });
+                html += `</tbody></table>`;
+            }
+            canvas.innerHTML = html; window.print();
+        }
+
+        function renderClassList(arr) {
+            document.getElementById('classCount').innerText = `${arr.length} Classes`;
+            const list = document.getElementById('classList'); const empty = document.getElementById('classEmptyState'); if(arr.length===0){ list.classList.add('hidden'); empty.classList.remove('hidden'); return;}
+            empty.classList.add('hidden'); list.classList.remove('hidden'); list.innerHTML = arr.map(c => `<li class="flex items-center justify-between px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl hover:border-indigo-200 transition-all"><span class="text-sm font-medium text-slate-700">${c.name}</span><button onclick="deleteClassUnit(${c.id})" class="text-slate-400 hover:text-rose-500 cursor-pointer p-1"><i class="fa-regular fa-trash-can text-xs"></i></button></li>`).join('');
+        }
+
+        function renderEventTable(arr) {
+            document.getElementById('eventCount').innerText = `${arr.length} Events`;
+            const wrapper = document.getElementById('eventTableWrapper'); const empty = document.getElementById('eventEmptyState'); if(arr.length === 0) { wrapper.classList.add('hidden'); empty.classList.remove('hidden'); return; }
+            empty.classList.add('hidden'); wrapper.classList.remove('hidden');
+            document.getElementById('eventTableBody').innerHTML = arr.map(ev => `<tr><td class="py-3 font-mono font-bold text-indigo-600">${ev.code}</td><td>${ev.festival}</td><td class="font-semibold">${ev.name}</td><td>${ev.gender}</td><td>${ev.type}</td><td class="text-center">${ev.maxPart}/${ev.maxPinnany}/${ev.maxTime}m</td><td class="text-right"><button onclick="deleteEvent(${ev.id})" class="text-slate-400 hover:text-rose-500 cursor-pointer"><i class="fa-regular fa-trash-can"></i></button></td></tr>`).join('');
+        }
+
+        function renderStudentRegistryGrid(arr) {
+            document.getElementById('studentCountBadge').innerText = `${arr.length} Students`;
+            const gridContainer = document.getElementById('studentTableGrid'); const empty = document.getElementById('studentEmptyState'); const purgeBtn = document.getElementById('studentPurgeBtn');
+            if(arr.length === 0){ gridContainer.classList.add('hidden'); purgeBtn.classList.add('hidden'); empty.classList.remove('hidden'); return; }
+            empty.classList.add('hidden'); gridContainer.classList.remove('hidden'); purgeBtn.classList.remove('hidden');
+            gridContainer.innerHTML = arr.map(s => `<div onclick="loadStudentForEdit(${s.id})" class="bg-white border border-slate-200 p-4 rounded-xl shadow-xs relative hover:border-indigo-500 cursor-pointer transition-all group"><button onclick="event.stopPropagation(); deleteStudent(${s.id})" class="absolute top-3 right-3 text-slate-400 hover:text-rose-500 cursor-pointer p-1 transition-colors"><i class="fa-regular fa-trash-can text-sm"></i></button><div class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 mb-1 bg-indigo-50 inline-block px-2 py-0.5 rounded-md">Adm No: ${s.adminNo}</div><h4 class="font-bold text-slate-800 text-sm tracking-tight truncate pr-6">${s.name}</h4><div class="mt-2 flex items-center justify-between text-xs text-slate-400 font-semibold"><span><i class="fa-solid fa-graduation-cap text-slate-400 mr-1"></i>${s.class}</span><span class="truncate max-w-[100px]" title="${s.festival}">${s.festival}</span></div></div>`).join('');
+        }
+
+        function renderRegistrationsMasterTable(arr) {
+            document.getElementById('regCountBadge').innerText = `${arr.length} Registrations`;
+            const list = document.getElementById('registrationListContainer'); const empty = document.getElementById('regEmptyState'); if(arr.length===0){ list.classList.add('hidden'); empty.classList.remove('hidden'); return;}
+            empty.classList.add('hidden'); list.classList.remove('hidden');
+            
+            list.innerHTML = arr.map(r => `
+                <li onclick="loadRegistrationForEdit(${r.id})" class="p-4 bg-white border border-slate-200 rounded-xl flex justify-between items-start hover:border-indigo-500 cursor-pointer transition-all shadow-xs group">
+                    <div class="flex-1 min-w-0">
+                        <span class="px-2 py-0.5 bg-indigo-600 text-white font-mono font-bold text-xs rounded-md shadow-xs">CHEST #${r.chestNo}</span>
+                        <h4 class="font-bold text-slate-800 mt-2 text-sm">${r.studentName} (Adm: ${r.adminNo}) <span class="text-xs font-semibold text-slate-400 ml-1">Class ${r.class}</span></h4>
+                        <p class="text-xs text-indigo-600 font-bold mt-1">[${r.itemCode}] ${r.itemName} (${r.itemType})</p>
+                        ${(r.itemType === 'Group' || r.itemType === 'G') ? `<div class="text-[11px] text-emerald-700 font-semibold mt-1">👑 Team Captain: ${r.captainName || r.studentName}</div>` : ''}
+                        ${r.subMembers && r.subMembers.length ? `<div class="text-[11px] text-slate-500 mt-1.5"><strong>Group Roster:</strong> ${r.subMembers.map(m=>`${m.name} (${m.adminNo}) [Chest #${m.chestNo}]`).join(', ')}</div>` : ''}
+                        ${r.pinnani && r.pinnani.length ? `<div class="text-[11px] text-purple-600 mt-1"><strong>General Pinnani:</strong> ${r.pinnani.join(', ')}</div>` : ''}
+                    </div>
+                    <button onclick="event.stopPropagation(); deleteRegistration(${r.id})" class="text-slate-400 hover:text-rose-500 cursor-pointer p-1 transition-colors"><i class="fa-regular fa-trash-can"></i></button>
+                </li>
+            `).join('');
+        }
+
+        function renderVenueGrid(arr) {
+            const grid = document.getElementById('venueGrid'); const empty = document.getElementById('venueEmptyState'); if (arr.length === 0) { grid.classList.add('hidden'); empty.classList.remove('hidden'); return; }
+            empty.classList.add('hidden'); grid.classList.remove('hidden'); grid.innerHTML = arr.map(v => `<div class="p-4 bg-slate-50 border border-slate-100 rounded-xl flex justify-between items-center"><div><span class="text-xs font-bold text-indigo-600 block uppercase tracking-wider">${v.name}</span><span class="text-sm font-semibold text-slate-800">${v.event}</span></div><button onclick="deleteVenue(${v.id})" class="text-slate-400 hover:text-rose-500 cursor-pointer"><i class="fa-regular fa-trash-can"></i></button></div>`).join('');
+        }
+
+        function populateDropdown(id, items, valueField, textField) {
+            const dropdown = document.getElementById(id); const val = dropdown.value;
+            dropdown.innerHTML = dropdown.options[0].outerHTML;
+            items.forEach(item => { const el = document.createElement('option'); el.value = item[valueField]; el.innerText = item[textField]; dropdown.appendChild(el); });
+            dropdown.value = val;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast'); toast.innerText = msg; toast.classList.remove('translate-y-20', 'opacity-0'); setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2500);
+        }
+    </script>
+</body>
+</html>
